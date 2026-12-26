@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SARKIC | LINKS</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#000; --fg:#d8d8d8; --dim:#8a8a8a; --line:#666; --hi:#fff; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font:20px/1.3 'VT323', monospace; color:var(--fg); min-height:100vh;
+  background:linear-gradient(rgba(0,0,0,.92),rgba(0,0,0,.95)), url('logo%20sarkic.jpg') center/cover fixed, var(--bg);
+  padding:16px 12px calc(64px + env(safe-area-inset-bottom));
+}
+/* scanlines */
+body::after {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:900;
+  background:repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.25) 2px 4px);
+}
+main { max-width:720px; margin:0 auto; display:grid; gap:26px; }
+.win { border:3px double var(--line); padding:18px 12px 12px; position:relative; min-width:0; }
+.win > h2 {
+  position:absolute; top:-.7em; left:12px; padding:0 8px;
+  background:#000; color:var(--hi); font-size:1.1rem; font-weight:400;
+}
+
+.band-name {
+  font-family:'UnifrakturMaguntia', cursive; font-size:clamp(3rem,17vw,5.1rem); font-weight:400;
+  letter-spacing:2px; line-height:1; text-transform:uppercase; text-align:center; color:#fff;
+  text-shadow:4px 4px 10px rgba(0,0,0,.95);
+}
+
+.video { aspect-ratio:16/9; }
+.video iframe { width:100%; height:100%; border:0; display:block; }
+
+.menu { list-style:none; }
+.menu a {
+  display:flex; align-items:center; gap:1ch; min-height:48px; padding:0 8px;
+  color:var(--fg); text-decoration:none; font-size:1.4rem;
+}
+.menu .key { color:var(--dim); }
+.menu .dots { flex:1; border-bottom:2px dotted #444; }
+.menu .type { color:var(--dim); font-size:1.1rem; }
+.menu a:hover, .menu a:focus-visible, .menu a.sel, .menu a:active { background:var(--fg); color:#000; outline:none; }
+.menu a:is(:hover,:focus-visible,.sel,:active) span { color:#000; }
+
+.status {
+  position:fixed; left:0; right:0; bottom:0; z-index:800;
+  background:var(--fg); color:#000; font-size:1.05rem;
+  display:flex; justify-content:space-between; gap:12px;
+  padding:6px 12px calc(6px + env(safe-area-inset-bottom));
+}
+.touch { display:none; }
+@media (hover:none) { .keys { display:none; } .touch { display:inline; } }
+@media (max-width:420px) { body { font-size:18px; } .menu .type { display:none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 class="band-name">SARKIC</h1>
+  </header>
+
+  <section class="win">
+    <h2>[ now playing: full EP, 2026 ]</h2>
+    <div class="video">
+      <iframe src="https://www.youtube.com/embed/3RNeu5WFMrQ" title="SARKIC !FULL ALBUM/EP! 2026"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+  </section>
+
+  <nav class="win">
+    <h2>[ links ]</h2>
+    <ul class="menu">
+      <li><a href="https://instagram.com/_sarkic_" target="_blank" rel="noopener"><span class="key">[1]</span><span>Instagram</span><span class="dots"></span><span class="type">follow</span></a></li>
+      <li><a href="https://sark1c.bandcamp.com/album/sarkic" target="_blank" rel="noopener"><span class="key">[2]</span><span>Bandcamp</span><span class="dots"></span><span class="type">listen</span></a></li>
+      <li><a href="https://open.spotify.com/artist/1HtzfTI82NKghc7D40Tsgm?si=mf8W-M52S-W6-MnsD3UoGw" target="_blank" rel="noopener"><span class="key">[3]</span><span>Spotify</span><span class="dots"></span><span class="type">listen</span></a></li>
+      <li><a href="https://music.apple.com/us/album/sarkic-ep/1880842043" target="_blank" rel="noopener"><span class="key">[4]</span><span>Apple Music</span><span class="dots"></span><span class="type">listen</span></a></li>
+      <li><a href="https://tidal.com/artist/74942989" target="_blank" rel="noopener"><span class="key">[5]</span><span>Tidal</span><span class="dots"></span><span class="type">listen</span></a></li>
+      <li><a href="mailto:sarkic69@gmail.com"><span class="key">[6]</span><span>Booking</span><span class="dots"></span><span class="type">email</span></a></li>
+    </ul>
+  </nav>
+</main>
+
+<footer class="status">
+  <span>SARKIC</span>
+  <span class="keys">↑↓/jk move · Enter open · 1-6 jump</span>
+  <span class="touch">tap to open</span>
+</footer>
+
+<script>
+// Keyboard navigation
+const links = [...document.querySelectorAll('.menu a')];
+let current = -1;
+function select(i) {
+  current = (i + links.length) % links.length;
+  links[current].focus();
+}
+links.forEach((a, i) => a.addEventListener('focus', () => current = i));
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); select(current + 1); }
+  else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); select(current < 0 ? -1 : current - 1); }
+  else if (e.key >= '1' && e.key <= String(links.length)) select(e.key - 1);
+});
+</script>
+</body>
+</html>
