@@ -2,294 +2,214 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SARKIC | LINKS</title>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-:root { --bg:#000; --fg:#d8d8d8; --dim:#8a8a8a; --line:#666; --hi:#fff; }
-html { background:#000; }
 * { box-sizing:border-box; margin:0; padding:0; }
-body {
-  font:20px/1.3 'VT323', monospace; color:var(--fg); min-height:100vh;
-  padding:16px 12px calc(24px + env(safe-area-inset-bottom));
-}
-#hero { display:grid; grid-template-columns:minmax(0,1fr); gap:26px; }
-#art { width:min(100%, 600px, 52vh); aspect-ratio:9/16; margin:0 auto; }
-main { position:relative; text-shadow:0 0 3px #000, 0 0 6px #000; }
-#list button[aria-current="true"], .menu a:hover, .menu a:focus-visible, .menu a:active { text-shadow:none; }
-#behind { position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:-2; pointer-events:none; }
-.win { background:rgba(0,0,0,.55); }
-/* TV static: change opacity to make it stronger or fainter */
+html { background:#000; }
+body { font:20px/1.3 'VT323', monospace; color:#d8d8d8; padding:16px 12px; min-height:100vh; }
+
+/* static (z-index -1) and scanlines */
+body::before, body::after { content:""; position:fixed; pointer-events:none; }
 body::before {
-  content:""; position:fixed; inset:-100px; z-index:-1; pointer-events:none; opacity:.3;
+  inset:-100px; z-index:-1; opacity:.3; animation:static .4s steps(1) infinite;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation:static .4s steps(1) infinite;
 }
-@keyframes static {
-  0% { transform:translate(0,0); } 20% { transform:translate(-60px,35px); }
-  40% { transform:translate(45px,-70px); } 60% { transform:translate(-30px,-45px); }
-  80% { transform:translate(70px,55px); }
-}
+body::after { inset:0; z-index:1; background:repeating-linear-gradient(transparent 0 2px, #0004 2px 4px); }
+@keyframes static { 20% { translate:-60px 35px; } 40% { translate:45px -70px; } 60% { translate:-30px -45px; } 80% { translate:70px 55px; } }
 @media (prefers-reduced-motion:reduce) { body::before { animation:none; } }
-/* scanlines */
-body::after {
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:900;
-  background:repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.25) 2px 4px);
-}
-main { max-width:720px; margin:0 auto; display:grid; gap:26px; }
-.win { border:3px double var(--line); padding:18px 12px 12px; position:relative; min-width:0; }
-.win > h2 {
-  position:absolute; top:-.7em; left:12px; padding:0 8px;
-  background:#000; color:var(--hi); font-size:1.1rem; font-weight:400;
-}
 
-.band-name {
-  font-family:'UnifrakturMaguntia', cursive; font-size:clamp(3rem,17vw,5.1rem); font-weight:400;
-  letter-spacing:2px; line-height:1; text-transform:uppercase; text-align:center; color:#fff;
-  text-shadow:4px 4px 10px rgba(0,0,0,.95);
-}
+main { position:relative; max-width:720px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); gap:26px; text-shadow:0 0 3px #000, 0 0 6px #000; }
+canvas { position:absolute; top:0; left:50%; translate:-50%; z-index:-2; }
+h1 { font:400 clamp(3rem,17vw,5.1rem)/1 'UnifrakturMaguntia', cursive; text-align:center; color:#fff; }
+.win { border:3px double #666; padding:18px 12px 12px; position:relative; background:#0008; }
+h2 { position:absolute; top:-.7em; left:12px; padding:0 8px; background:#000; color:#fff; font:400 1.1rem 'VT323', monospace; }
 
-#now { margin:8px 0; overflow-wrap:anywhere; color:var(--hi); }
-.bar { position:relative; height:32px; line-height:32px; white-space:pre; overflow:hidden; text-align:center; }
-#seek { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; }
-.bar:focus-within { outline:1px solid #fff; }
-.ctl { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.ctl button, #list button { font:inherit; color:var(--fg); background:none; border:0; cursor:pointer; min-height:44px; padding:0 6px; }
-#time { margin-left:auto; color:var(--dim); }
-#list { list-style:none; }
-#list button { width:100%; text-align:left; }
-#list button[aria-current="true"] { background:var(--fg); color:#000; }
-
-main { grid-template-columns:minmax(0,1fr); }
-
-.menu { list-style:none; }
-.menu a {
-  display:flex; align-items:center; gap:1ch; min-height:48px; padding:0 8px;
-  color:var(--fg); text-decoration:none; font-size:1.4rem;
-}
-.menu .key { color:var(--dim); }
-.menu .dots { flex:1; border-bottom:2px dotted #444; }
-.menu .type { color:var(--dim); font-size:1.1rem; }
-.menu a:hover, .menu a:focus-visible, .menu a.sel, .menu a:active { background:var(--fg); color:#000; outline:none; }
-.menu a:is(:hover,:focus-visible,.sel,:active) span { color:#000; }
-
-@media (max-width:420px) { body { font-size:18px; } .menu .type { display:none; } }
+button, .win a { font:inherit; color:inherit; background:none; border:0; min-height:44px; padding:0 8px; cursor:pointer; }
+button:focus-visible, .win a:focus-visible, .win a:hover, [aria-current="true"] { background:#d8d8d8; color:#000; text-shadow:none; }
+ol { list-style:none; }
+ol button { display:flex; justify-content:space-between; align-items:center; gap:1ch; width:100%; text-align:left; }
+.win a { display:flex; align-items:center; font-size:1.4rem; text-decoration:none; }
+/* titles too long for one line slide back and forth */
+.name { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
+.name span { display:inline-block; }
+.name .slide { animation:slide 6s linear infinite alternate; }
+@keyframes slide { 0%, 20% { translate:0; } 80%, 100% { translate:var(--x); } }
+p.name { color:#fff; }
+.bar { position:relative; text-align:center; line-height:32px; white-space:pre; overflow:hidden; }
+.bar input { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; }
+#time { float:right; line-height:44px; }
 </style>
 </head>
 <body>
 <main>
-  <canvas id="behind" aria-hidden="true"></canvas>
-  <div id="hero">
-  <header>
-    <h1 class="band-name">SARKIC</h1>
-  </header>
+  <canvas aria-hidden="true"></canvas>
+  <h1>SARKIC</h1>
 
   <section class="win">
     <h2>[ player: full EP, 2026 ]</h2>
-    <p id="now" aria-live="polite"></p>
-    <div class="bar"><span id="prog" aria-hidden="true"></span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"></div>
-    <div class="ctl">
-      <button id="prev">[|&lt;&lt;]</button>
-      <button id="play">[ play ]</button>
-      <button id="next">[&gt;&gt;|]</button>
-      <span id="time">0:00/0:00</span>
-    </div>
+    <p class="name"><span id="now" aria-live="polite"></span></p>
+    <div class="bar"><span id="prog"></span><input id="seek" type="range" max="1000" value="0" aria-label="Seek"></div>
+    <button id="prev">[|&lt;&lt;]</button>
+    <button id="play">[ play ]</button>
+    <button id="next">[&gt;&gt;|]</button>
+    <span id="time"></span>
     <ol id="list"></ol>
-    <audio id="audio" preload="auto"></audio>
+    <audio id="audio"></audio>
   </section>
 
   <nav class="win">
     <h2>[ links ]</h2>
-    <ul class="menu">
-      <li><a href="https://instagram.com/_sarkic_" target="_blank" rel="noopener"><span class="key">[1]</span><span>Instagram</span><span class="dots"></span><span class="type">follow</span></a></li>
-      <li><a href="https://sark1c.bandcamp.com/album/sarkic" target="_blank" rel="noopener"><span class="key">[2]</span><span>Bandcamp</span><span class="dots"></span><span class="type">listen</span></a></li>
-      <li><a href="https://open.spotify.com/artist/1HtzfTI82NKghc7D40Tsgm?si=mf8W-M52S-W6-MnsD3UoGw" target="_blank" rel="noopener"><span class="key">[3]</span><span>Spotify</span><span class="dots"></span><span class="type">listen</span></a></li>
-      <li><a href="https://music.apple.com/us/album/sarkic-ep/1880842043" target="_blank" rel="noopener"><span class="key">[4]</span><span>Apple Music</span><span class="dots"></span><span class="type">listen</span></a></li>
-      <li><a href="https://tidal.com/artist/74942989" target="_blank" rel="noopener"><span class="key">[5]</span><span>Tidal</span><span class="dots"></span><span class="type">listen</span></a></li>
-      <li><a href="mailto:sarkic69@gmail.com"><span class="key">[6]</span><span>Booking</span><span class="dots"></span><span class="type">email</span></a></li>
-    </ul>
+    <a href="https://instagram.com/_sarkic_" target="_blank">[1] Instagram</a>
+    <a href="https://sark1c.bandcamp.com/album/sarkic" target="_blank">[2] Bandcamp</a>
+    <a href="https://open.spotify.com/artist/1HtzfTI82NKghc7D40Tsgm" target="_blank">[3] Spotify</a>
+    <a href="https://music.apple.com/us/album/sarkic-ep/1880842043" target="_blank">[4] Apple Music</a>
+    <a href="https://tidal.com/artist/74942989" target="_blank">[5] Tidal</a>
+    <a href="mailto:sarkic69@gmail.com">[6] Booking</a>
   </nav>
-  </div>
-
-  <div id="art" role="img" aria-label="SARKIC cover art in ASCII"></div>
 </main>
 
 <script>
-// Player. Titles match the MP3 file names.
-const titles = ['Effigy','Tired Eyes','Blight of Humanity','Djinn','Mixed Metaphors','Person or Parasite'];
-const START = 2; // 0 = first song, so 2 = track 3
+// ---------- player ----------
+const titles = ['Effigy', 'Tired Eyes', 'Blight of Humanity', 'Djinn', 'Mixed Metaphors', 'Person or Parasite'];  // these match the MP3 file names
+const lengths = ['4:20', '2:48', '3:16', '4:19', '3:35', '4:45'];
+const label = i => titles[i] + (i === 5 ? ' (On The Fritz cover)' : '');
 const $ = id => document.getElementById(id);
 const audio = $('audio');
-let track = START, folder = 'audio/', ctx, analyser, data, wantPlay = true;
-
-const rows = titles.map((t, i) => {
-  const li = document.createElement('li'), b = document.createElement('button');
-  b.textContent = '0' + (i + 1) + '  ' + t;
-  b.onclick = () => { load(i); play(); };
-  li.appendChild(b); $('list').appendChild(li);
-  return b;
-});
-const src = () => folder + encodeURIComponent(titles[track]) + '.mp3';
+let track, folder = 'audio/', ctx, analyser, data;
 
 function load(i) {
   track = (i + titles.length) % titles.length;
-  audio.src = src();
-  $('now').textContent = '> ' + titles[track];
-  rows.forEach((r, n) => r.setAttribute('aria-current', n === track));
+  audio.src = folder + encodeURIComponent(titles[track]) + '.mp3';
+  $('now').textContent = '> ' + label(track);
+  fit();
+  [...$('list').children].forEach((li, n) => li.firstChild.setAttribute('aria-current', n === track));
 }
-// looks in audio/ first, then next to index.html
-audio.onerror = () => {
-  if (folder) { folder = ''; audio.src = src(); if (wantPlay) start(); }
-  else $('now').textContent = '> file not found: ' + titles[track] + '.mp3';
-};
 
-// only route audio through the visualizer once the browser allows it, or it goes silent
-function hook() {
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  ctx = ctx || new AC();
+// slide any title that does not fit on its line
+function fit() {
+  document.querySelectorAll('.name span').forEach(el => {
+    const extra = el.offsetWidth - el.parentNode.clientWidth;
+    el.style.setProperty('--x', -extra + 'px');
+    el.classList.toggle('slide', extra > 0);
+  });
+}
+addEventListener('resize', fit);
+document.fonts.ready.then(fit);
+
+// the analyser makes the rain follow the bass; connect it only once the browser allows sound
+function play() {
+  ctx ||= new AudioContext();
   ctx.resume().then(() => {
-    if (analyser || ctx.state !== 'running') return;
+    if (analyser) return;
     analyser = ctx.createAnalyser();
-    analyser.fftSize = 1024;
-    analyser.smoothingTimeConstant = .6;
     data = new Uint8Array(analyser.frequencyBinCount);
-    ctx.createMediaElementSource(audio).connect(analyser);
-    analyser.connect(ctx.destination);
+    ctx.createMediaElementSource(audio).connect(analyser).connect(ctx.destination);
   });
+  audio.play().catch(() => {});
 }
-function start() {
-  audio.play().catch(e => {
-    if (e.name === 'NotAllowedError') $('now').textContent = '> ' + titles[track] + ' (tap anywhere to play)';
-  });
-}
-function play() { wantPlay = true; hook(); start(); }
 
-$('play').onclick = () => { if (audio.paused) play(); else { wantPlay = false; audio.pause(); } };
+titles.forEach((title, i) => {
+  const li = document.createElement('li'), button = document.createElement('button');
+  button.innerHTML = `<span class="name"><span>0${i + 1} ${label(i)}</span></span><span>${lengths[i]}</span>`;
+  button.onclick = () => { load(i); play(); };
+  li.append(button);
+  $('list').append(li);
+});
+
+$('play').onclick = () => audio.paused ? play() : audio.pause();
 $('prev').onclick = () => { load(track - 1); play(); };
 $('next').onclick = () => { load(track + 1); play(); };
-audio.onplay = () => { $('play').textContent = '[pause]'; $('now').textContent = '> ' + titles[track]; };
-audio.onpause = () => $('play').textContent = '[ play ]';
-audio.onended = () => { load(track + 1); play(); };
+$('seek').oninput = e => audio.currentTime = e.target.value / 1000 * audio.duration || 0;
+audio.onended = $('next').onclick;
+audio.onplay = audio.onpause = () => {
+  $('play').textContent = audio.paused ? '[ play ]' : '[pause]';
+  $('now').textContent = '> ' + label(track);
+  fit();
+};
+// if a song is not in audio/, look next to index.html
+audio.onerror = () => { if (folder) { folder = ''; load(track); audio.play().catch(() => {}); } };
 
-// browsers block autoplay with sound, so the first tap or key press starts it
-const events = ['click', 'keydown', 'touchend'];
+const clock = s => Math.floor(s / 60 || 0) + ':' + String(Math.floor(s % 60 || 0)).padStart(2, '0');
+audio.ontimeupdate = audio.ondurationchange = () => {
+  const done = audio.currentTime / audio.duration || 0, n = Math.round(done * 22);
+  $('prog').textContent = '[' + '#'.repeat(n) + '-'.repeat(22 - n) + ']';
+  $('seek').value = done * 1000;
+  $('time').textContent = clock(audio.currentTime) + '/' + clock(audio.duration);
+};
+
+fit();
+load(2); // start on track 3
+audio.ontimeupdate();
+audio.play().catch(() => { $('now').textContent += ' (tap to play)'; fit(); });
+
+// browsers block autoplay, so the first tap or key press starts the music
+const events = ['click', 'touchend', 'keydown'];
 function unlock(e) {
-  events.forEach(n => document.removeEventListener(n, unlock, true));
-  if (e.target.closest && e.target.closest('.ctl, #list')) return;
-  hook();
-  if (wantPlay && audio.paused) start();
+  events.forEach(n => removeEventListener(n, unlock, true));
+  if (!e.target.closest?.('button')) play();
 }
-events.forEach(n => document.addEventListener(n, unlock, true));
+events.forEach(n => addEventListener(n, unlock, true));
 
-const fmt = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
-$('seek').oninput = e => { if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; };
+// number keys jump to a link
+addEventListener('keydown', e => document.querySelectorAll('nav a')[e.key - 1]?.focus());
 
-// Background: the cover in ASCII, repeating down the page, reacting to the music
+// ---------- background art and rain ----------
 const ART = ["", "", "", "                                                                         #*#", "                                                                        :@+@=", "                                                                         @=#=", "                                                                         -@+.              :=.", "                                                        .           :.   +@*-              #", "                                                        :*+++==.    .=.  +@%%+-        ::-@*", "                                                          +*+#@@+    +    -##@@ ..+- =@@@@#.", "                                                          .*+=*@@.   #= .  +#@@= .+  %#*:     :=:", "                                                       .:.  .+*@@ -. .*+=.:#@@@= *= +%@= . . +#-", "                                                     .  -:-=:@@%@*++   @:-%*@@@ *:+#@#@@ :=- -      .", "                                                .-==  --=: =+=#@@@%@@. % :#*@@- =+@@%%@*.-*=. :#%*+=:+*-", "                                                =#==%.==::=--+:.*@*@@% =+:=*@@* .@@+@#-:-=+- :@@%#**#*-=", "                                                 .:.@@*=+#%+ :+ +@@%@@%-==+##%*=@@*%@- - .-  %@#=.-=-::", "                                                    =#@@@%#@+ -.-%@@++*#%@@@@@#@%##@%:+#***#@@*%.:-:", "                                                     .-=+#@*%+-**-:#*%@@@@@@@@@#*@@=+@@@@@@@@#@%.-=    .:::", "                                                     ...  @@#@@%%@#+@@@@@@@@@@@%@%@#+*#*##*##@@:   :++-==", "                                                      :.--:#@%%%@##@@@@%%@@@@@@@@#*+ +@@#:***-=+=:-:-:-:+#-", "         .###:     :*.  .=++=-=+%*.--*%###%=     .    .-=**+++%=-%#@#*=%@@=+=+#%@*---=+-.:.-=-#%%##*+*:--:", "   .-=:.#%@@%%*--++*#-*%#%%%##**#%%@@@@@@@##  +##*+:::.*@@%%%@@@*:-%:: .##- .----= =*=-#%%%%@%%%.:  .   ::", ":#+@@@@@@@@*:**#%%%@###%##*##%%#*###@@@@%=-.---:-::#%#%@##%@%%###=.  :=:*@@*#+.=:  +*=%@*==*%@#.:- =- ....  ..", ":@@@@@@@@@#:#%%%######**##**##**###***%@@*=:**:    -####+=-=%%%*=. +%@%#@*%@%@%#*##*+**.:--==: .=+@%#*=-*#-:%%", ".@@@@@@@@@=*@%%#######***************##%%*:#@#+:   :.-=:--===*+   .@@@=#%:-+@@@@@@%-#+.#@@@@@#++#@%-:=+--=+###", ".@@@@@@@@#+@%%%##%#****+**++************= ::#%=%@::=:-==*+---: =#. %@@%#*=#%#%@@@@@:::#%*@%##%@@%#: ...", ".@@@@@@@@@#+#@@%%%#%%####%%#*******###*#****%%**=.@@@=+#*#+=-.=#*+:-@@@@-+==%@@@@@@- -++-:-+++-+*-:=-:=**-", ".@@@@@@%@%++#%%%#%#=+:-*###=.--=%#*-=+++:=.-:+*..#@@@@@@@@%%*##%@+. -*###%#%@#%%#+-  :.-===..----.      .", ":**+@@+*@-+@@####%-             +#: .++*+   *@*.=@@+@@%+#=.#@%@%.   :.==:@@@%=: :++*+*%%@@@#   .---.", ":%#*@***--.+*@@%-#-                 :***:   :@*+%*#*@+:   :-=+:.=  :* +@=-:==#****--++#%%%#@%++#%@##=", " #=*@@=--=   =*-                    :*##-   :+= :+=*=..  .:.      =**%@%%- #++=*%#+--+.: :+*#%@%+-+-*====-", " . #@=.@#  .:            .          -#*%-   :++          ::. .:  =@#%#::-+=@@@::+@#: --=-=----::.  --=#**+-", "                                    +###=  :=*+       .:.   .:-#:*@=%.:-+=#@%.-.=@@+*+-..+*. --....   .=+-", "                                   =*###@=*@*+*       +*.  :*+++%@*@+ :+ +%@: + :+*+=*@#: --==--=-", "                                  -*++#*++=*+++#=         :@*=+##*+: .:=: -@@::=--. =:-@. =--*=  +#=", "                                   .*+**#*=*##=##++: ... -*+    :-   -++.. .#@.--++: *-@:.-=++***:", "                                   :+=-:##**#%=*##++***#*#*         -+:   .::@ --=-:  =-*#**+#*++%#.", "                               -**##+=+=#####%+- *=-**=++==+        *:     +*:.:- :    :   .  -##--.", "         -=:-            ....:=##**#+=++%%%*#%+%%* =%@#%%#+#+      *:      % -..-  .            .", "         =*+#          :=-#**#****-===*+##***#+@@+ =%@#%%@#**             .= .  ..", "    .... -+++          *:.*+. .#%%#*=+*+=**-##-=##**#%***##=**.           .#.", "   =####*+=-=*###-    ++*#*  ::*#%%#=:::-#+=@%=-+=%###*-+##*++.           :@         =", " --##*=+**=-==+*=*+: :**##*=**+=##**==-=-*+=%@**#**+#####+=***-           ::", "   +**+*#**+=-=++*%#*+****+*++++***-=#*#+**+%%==-=++#++++=-=+*=", "   **+**###*-:-*##*=-:+###**++**++==****+##+%%=+-:@@*##%*==--+*-", "  -#+++*#*#+:.-*###-::*#%#*#*+##**-=*###*=*#%%-++=%%@#%%#++++++=:", " .*#*++*##%*: -*##*=.:*#%%**#+%%**-=+###*-=+%#:++=*#%#%%#+*++##*-", ":%##*++*#*#+: -*##*=..*#%%**%#%*#*==-*#*=++-@*:++-+#%=#%-=++++%#-", " -+**++*###+:.=*##*=.:****++#++*#+=+-=====+-*=:-=-+**=*#--=+-+**=", " .=+=--=----:---===-::-::.::::--:.:--:..:::-::::---:::::::::--=--.", " ...:... ......::::::::::-::-:::.::-::::::::-:..::::::.......... ::", "  :.. .......................:........... .. .  ....... .......:...", "   .. . ..........   ....   .....   .                    .  .    .", "     .  ::::::.::==:.::...     .....                  .. ..  ..", "  .    .-::::.::::---....::...  .:-  . .      ..  .. ...... ....", "    .  .:.--::::..---:..:::-.:   .  .. . .. ..... .   ...:....::", "    .     -::-.-..:--:..::...::  ..  :.. .  :..  .      .....::.", "      .     :-:::.:--:...::..:.  .  .-::... :. . .  .. ..::..::.", "            .-::-::::-......:: . .  .:.::   ..  .   .. .:. .:.:", "           . :---:.---..:..:.:.  .  ...:-.   ..... .....--::::.", "           :::---..--::.:.:..-:  .  ...:-:..  . :.  .:.:--::.", "         ... :---::::-:::....:.  .. ...::.. :   :-.....:=-", "              ---:--::::=-...:.  .. ...::::... ..::...::=.                                                .:", "             . :.:=-:::-==: :-.  .  .: ::.: .:..::: .::-=", "             .. .:-=-:-=+*- .:   :  .: .:....:..:-....--:                   .     --           :           .", "              .  :.-=:=:=*::...  :  .:  : .. :.....: :-:          #*       +@    :@+   +@     *@-   -%=", "               . .-:==+-=*==:::. .  ..  ...: .... :  ::          .@@#     .@@:   #@#   #@.    %@:   @@-", "                . :.-=+=++=-..:.      .. ..-:::: ..  .:          :@@@:    %@@@. :@@@:  *@.   -@@:  #@@.", "                .  .-====-=-....   .   ....::::....  :.          :@@@%   =@@@@* *@@@*  #@.   %@@: =@@@:", "                .  .==-=::--....     . :::: .:.  ...:.           :@**@: .@@@@@@-@@@@@  *@.  :@@@. @%%@:", "                .. .:=-==-::..         .... ::    .:             :@+.@# *@-%%*@@@@@@@= *@:  *@@@:*@:*@:", "                .:  .:::=-:-:.           .:.      :              :@* #@+@# %@:@@%*@#@% *@:  @##@#@%-*@:", "                 :  ::.:-::=. .     .:. .:. . .:.                +@+ :@@@. @@ #@=-@=*@.+@: +@-+@@@* *@:", "                   ..: :-:::...     ::-:.....:.                  +@=  #@+  %@ *@+-@-:@++@: @@ *@@%  *@:", "                   ::.:.:..:.:      .::::...:-                   :%   .@*  := @@%*@= @%#@::@* #@@.  :#", "                    ..-:.:.:.:   .  .::::::.--:                        #@.   +@%@@@+ +@@@:*@..@@-", "               .-+= .:-:.::...  ...  .::.-:.---                        .@#   @@.@@@= .@@@+@#.%@@.", "             .+*-.   ::::::::    .:  ..:.:::.  .=-.                     #@: -@* *@@=  #@@@@-*@@@:", "            :+#      .::::::     .:. :::.::-.      ::                   .@# %@. .@@-  :@@@% ###@.", "          .++.:     . ..:::      .:. ::::::-*=*+..   .:                  #@+@#   %@*..:@@@+ -=*@:", "          **...    .--...::     ...:::.::: .=+=::++-.  -           %@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%*#.", "         **.   .  .+*+:.. :  .  ..::.:-:   ::...  =:-::= .-        :. ..:.#@%... +@%.. +@%.   #@: .", "        =*. :-===-**+-.  .-.   ...:.:.:=.  ....   +=:=*-  .               =@#    -@@-  =@@.   #@", "       :#: +. . .:. ==  .-*:   ..::-   ==:   :  ::-*+-...                 %@@:   =@@#  -@@*=# #@.", "      :%%--. .     .=+-::=+   ::..:*: .+.::..-=--=:-.  ..         .      -@@@#   =@@@. -@@@:@%@@.", "    .=%@@*+-   :+::+*=+::*:  .=.  .*. -:--+:=+:-:-.:+++=:         *      @@-#@:  -@%@+ =@@@--@@@     :", "   -#*%@@#===:-+=+#**+*:=-----.   :+.:.:===*=  ::::--=-          #%     %@@..@*  =@+%@ -@#@% %@@    -=", "..+#:-===*%+=====+-. :*-+:*+:  ...:-+:-:==+=.  -++==..          .@%    %@@=  *@. -@-=@::@+*@.:@@=   *@*", " :#.    .*#=:.-=-.    =+++++::-=:==-=-=:=*=:::.- :*:            :@#   %@@@   :@# -@- @#:@=.@* #@@:  *@*", ".=.     :+%*=. == -=.+**==+-.--..==----+=+=   -:  +=            :@*  %@#@+    %@.-@= #@*@+ @@ *@@@  +@=", "+    .  +*#*%*. -=-==*#*+++=-=- .+-=- -+=.-. -:-: -+-           :@* %@:%@.    :@+-@= :@@@* +@=*@+@# *@.", "        *- .+-:: =-+-+#***++==-:=*-=  :**- ==+.-= -==           :@@@@--@*      %@*@=  %@@* .@%%@ -@+#@.", "        =-  .. :  +: =**#=++==++**=.   -:=+::+.:--:             :@@@-.@@:      :@@@-  +@@*  #@@@. *@@@.", "       :*.  ::   --  +*++  :+=****: .   : =*+***+*=             -@@- @@%        #@@=  :@@*  :@@@.  %@@.", "      :*+    .--=--*=-+**.  *:+**+=     :  +@+  =+=-            -@* +@@=        -@@=   %@*   %@@.   %@:", "       -.    : .#:+%.-..*+.-+ :**-+=   .*:  =%  -+:             -@+ -@@          %@=   %@%   +@@.   #@.", "      .*-      *#:=*+= =-++=*=:=+:-=  ::#+.  *+  :+             -@:  @+          :@-   +%%    %@    *@", "      -@#     .%:  +#::. =*.=*=++=.+   .#=   .#-  -=             #   :            =.     -          .:", ".:-:.-@@=   :=**: :+=   :=.-+#-.+*=:=.  ==    :#:  .=:", "     :+#*-.--.::.=+*:   :. ::*: -+-  .:  +.    +=    ==", "     . =#+:     .*+--   - ..:*+====.   -.-=:   -=     :--", "      .=:.       =*+    =.+*+.-==+==- .==      +:       .-", "                 +*:   -+*+--:=+:=+ :-+:=-   =#=", "                -#+++***#=. - :++-+=---:-+.  ::", "               :###***- *+ +-  -*+*-.    :.", "            -##*++++=*. :*:+    -:--:     -=--", "           -#+.   =:::   *#:      .  :    :+-+", "        .+++-  ..::      .*.:      : -      :*:", "       --.::    .+       -=. :-.    .*=      -+                                                          ..", "      -=        ::   .  -: :-  -   :+-.  .   .*:", "     =*         -    ..:.   -# :--=+-         +*", "      -+.       -    --.     =**%#            :==", "       :-       =  --       =*--=.             .+-", "        -        +=          ++*:               -=:                                                          .", "         :       -+.     .-:-. -+=               :-", "                  -=.   ...      ==.       .                                                            .", "                ..- -=:          .=                                                                       . --"];
 const COLS = 110;
-const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const GLYPHS = '01ｱｳｴｵｶｷｹｺｻｼｽｾﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ=*+:';
-const loud = (from, to) => { let t = 0; for (let k = from; k < to; k++) t += data[k]; return t / (to - from) / 255; };
-let bass = 0, last = 0, raining = false;
+const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
+const still = document.createElement('canvas'), s = still.getContext('2d');
+const drops = Array.from({ length: COLS }, () => ({ y: Math.random() * ART.length, speed: .5 + Math.random() }));
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let width, line, font, last = 0;
 
-// one copy of the cover; "dim" is how faint it is
-function makeArt(id, dim) {
-  return { canvas: $(id), dim, base: document.createElement('canvas'),
-    drops: Array.from({ length: COLS }, () => ({ y: -Math.random() * ART.length, speed: .5 + Math.random() })) };
-}
-const arts = [makeArt('behind', .85)]; // .85 is the art's brightness, 0 to 1
-
-function fit(a, maxW, maxH) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const g = a.base.getContext('2d');
-  g.font = 'bold 10px "Courier New", monospace';
-  const ratio = g.measureText('@'.repeat(COLS)).width / (10 * ART.length); // width / height
-  const w = Math.min(maxW, maxH * ratio), h = w / ratio;
-  if (!(w > 0)) return;
-  for (const c of [a.base, a.canvas]) { c.width = w * dpr; c.height = h * dpr; }
-  a.canvas.style.width = w + 'px'; a.canvas.style.height = h + 'px';
-  a.w = w; a.h = h; a.dpr = dpr; a.line = h / ART.length; a.cell = w / COLS;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.font = a.font = 'bold ' + a.line + 'px "Courier New", monospace';
-  g.textBaseline = 'top';
-  g.fillStyle = '#e6e6e6';
-  ART.forEach((line, r) => g.fillText(line, 0, r * a.line));
-}
+// draw the art once, sized to the content, and reuse it every frame
 function size() {
   const main = document.querySelector('main');
-  fit(arts[0], document.documentElement.clientWidth - 8, main.offsetHeight);
-  arts.forEach(paint);
-}
-
-// the art itself, plus falling code while music plays
-function paint(a) {
-  if (!a.w) return;
-  const g = a.canvas.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, a.canvas.width, a.canvas.height);
-  g.globalAlpha = raining ? a.dim * .55 : a.dim;
-  g.drawImage(a.base, 0, 0);
-  if (!raining) return;
-  g.setTransform(a.dpr, 0, 0, a.dpr, 0, 0);
-  g.font = a.font; g.textBaseline = 'top'; g.fillStyle = '#fff';
-  a.drops.forEach((d, x) => {
-    for (let t = 0; t < 16; t++) {
-      const r = Math.floor(d.y) - t;
-      if (r < 0 || r >= ART.length) continue;
-      const own = ART[r][x];
-      const solid = own && own !== ' ';
-      const ch = t === 0 || !solid ? GLYPHS[Math.random() * GLYPHS.length | 0] : own;
-      g.globalAlpha = (1 - t / 16) * (solid ? 1 : .4) * Math.min(1, a.dim * 1.6);
-      g.fillText(ch, x * a.cell, r * a.line);
-    }
-    d.y += d.speed * (.6 + bass * 3);
-    if (d.y - 16 > ART.length) d.y = -Math.random() * 40;
-  });
-}
-function visual(time) {
-  if (time - last < 40) return; // about 24 frames a second
-  last = time;
-  const live = !audio.paused && !calm.matches;
-  if (live && data) analyser.getByteFrequencyData(data);
-  bass = live && data ? Math.max(Math.pow(loud(1, 8), 3), bass * .85) : 0;
-  if (!live && !raining) return; // nothing to redraw
-  raining = live;
-  arts.forEach(a => {
-    const box = a.canvas.getBoundingClientRect();
-    if (!raining || (box.bottom > 0 && box.top < window.innerHeight)) paint(a);
-  });
+  s.font = '10px "Courier New", monospace';
+  const ratio = s.measureText('@'.repeat(COLS)).width / (10 * ART.length);
+  width = Math.min(innerWidth - 8, main.offsetHeight * ratio);
+  line = width / ratio / ART.length;
+  font = 'bold ' + line + 'px "Courier New", monospace';
+  still.width = canvas.width = width;
+  still.height = canvas.height = width / ratio;
+  s.font = font;
+  s.fillStyle = '#e6e6e6';
+  ART.forEach((text, r) => s.fillText(text, 0, (r + 1) * line));
 }
 new ResizeObserver(size).observe(document.querySelector('main'));
 
-// progress bar
-function draw(time = 0) {
-  visual(time);
-  const done = audio.duration ? audio.currentTime / audio.duration : 0, n = Math.round(done * 22);
-  $('prog').textContent = '[' + '#'.repeat(n) + '-'.repeat(22 - n) + ']';
-  $('seek').value = done * 1000;
-  $('time').textContent = fmt(audio.currentTime) + '/' + fmt(audio.duration);
-  requestAnimationFrame(draw);
+function rain(time) {
+  requestAnimationFrame(rain);
+  if (time - last < 40) return;
+  last = time;
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  g.globalAlpha = .85; // art brightness
+  g.drawImage(still, 0, 0);
+  if (calm.matches) return;
+  const playing = !audio.paused;
+  let bass = 0;
+  if (playing && analyser) {
+    analyser.getByteFrequencyData(data);
+    bass = (data.slice(1, 8).reduce((a, b) => a + b) / 7 / 255) ** 3;
+  }
+  g.font = font;
+  g.fillStyle = playing ? '#f22' : '#fff';
+  drops.forEach((drop, x) => {
+    for (let t = 0; t < 16; t++) {
+      const r = Math.floor(drop.y) - t;
+      if (!ART[r]) continue;
+      const own = ART[r][x]?.trim();
+      g.globalAlpha = (1 - t / 16) * (own ? 1 : .5);
+      g.fillText(t && own || GLYPHS[Math.random() * GLYPHS.length | 0], x * width / COLS, (r + 1) * line);
+    }
+    drop.y += drop.speed * (.6 + bass * 3);
+    if (drop.y > ART.length + 16) drop.y = -Math.random() * 40;
+  });
 }
-
-load(START);
-start();
-draw();
-
-// Keyboard navigation
-const links = [...document.querySelectorAll('.menu a')];
-let current = -1;
-function select(i) {
-  current = (i + links.length) % links.length;
-  links[current].focus();
-}
-links.forEach((a, i) => a.addEventListener('focus', () => current = i));
-document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'seek') return;
-  if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); select(current + 1); }
-  else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); select(current < 0 ? -1 : current - 1); }
-  else if (e.key >= '1' && e.key <= String(links.length)) select(e.key - 1);
-});
+requestAnimationFrame(rain);
 </script>
 </body>
 </html>
