@@ -13,7 +13,11 @@ body {
   font:20px/1.3 'VT323', monospace; color:var(--fg); min-height:100vh;
   padding:16px 12px calc(24px + env(safe-area-inset-bottom));
 }
-#bg { position:fixed; top:0; left:0; z-index:-2; pointer-events:none; }
+#hero { display:grid; grid-template-columns:minmax(0,1fr); gap:26px; }
+#art { width:min(100%, 600px, 52vh); aspect-ratio:9/16; margin:0 auto; }
+main { position:relative; text-shadow:0 0 3px #000, 0 0 6px #000; }
+#list button[aria-current="true"], .menu a:hover, .menu a:focus-visible, .menu a:active { text-shadow:none; }
+#behind { position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:-2; pointer-events:none; }
 .win { background:rgba(0,0,0,.55); }
 /* TV static: change opacity to make it stronger or fainter */
 body::before {
@@ -73,8 +77,9 @@ main { grid-template-columns:minmax(0,1fr); }
 </style>
 </head>
 <body>
-<canvas id="bg" aria-hidden="true"></canvas>
 <main>
+  <canvas id="behind" aria-hidden="true"></canvas>
+  <div id="hero">
   <header>
     <h1 class="band-name">SARKIC</h1>
   </header>
@@ -104,6 +109,9 @@ main { grid-template-columns:minmax(0,1fr); }
       <li><a href="mailto:sarkic69@gmail.com"><span class="key">[6]</span><span>Booking</span><span class="dots"></span><span class="type">email</span></a></li>
     </ul>
   </nav>
+  </div>
+
+  <div id="art" role="img" aria-label="SARKIC cover art in ASCII"></div>
 </main>
 
 <script>
@@ -179,42 +187,80 @@ $('seek').oninput = e => { if (audio.duration) audio.currentTime = e.target.valu
 
 // Background: the cover in ASCII, repeating down the page, reacting to the music
 const ART = ["", "", "", "                                                                         #*#", "                                                                        :@+@=", "                                                                         @=#=", "                                                                         -@+.              :=.", "                                                        .           :.   +@*-              #", "                                                        :*+++==.    .=.  +@%%+-        ::-@*", "                                                          +*+#@@+    +    -##@@ ..+- =@@@@#.", "                                                          .*+=*@@.   #= .  +#@@= .+  %#*:     :=:", "                                                       .:.  .+*@@ -. .*+=.:#@@@= *= +%@= . . +#-", "                                                     .  -:-=:@@%@*++   @:-%*@@@ *:+#@#@@ :=- -      .", "                                                .-==  --=: =+=#@@@%@@. % :#*@@- =+@@%%@*.-*=. :#%*+=:+*-", "                                                =#==%.==::=--+:.*@*@@% =+:=*@@* .@@+@#-:-=+- :@@%#**#*-=", "                                                 .:.@@*=+#%+ :+ +@@%@@%-==+##%*=@@*%@- - .-  %@#=.-=-::", "                                                    =#@@@%#@+ -.-%@@++*#%@@@@@#@%##@%:+#***#@@*%.:-:", "                                                     .-=+#@*%+-**-:#*%@@@@@@@@@#*@@=+@@@@@@@@#@%.-=    .:::", "                                                     ...  @@#@@%%@#+@@@@@@@@@@@%@%@#+*#*##*##@@:   :++-==", "                                                      :.--:#@%%%@##@@@@%%@@@@@@@@#*+ +@@#:***-=+=:-:-:-:+#-", "         .###:     :*.  .=++=-=+%*.--*%###%=     .    .-=**+++%=-%#@#*=%@@=+=+#%@*---=+-.:.-=-#%%##*+*:--:", "   .-=:.#%@@%%*--++*#-*%#%%%##**#%%@@@@@@@##  +##*+:::.*@@%%%@@@*:-%:: .##- .----= =*=-#%%%%@%%%.:  .   ::", ":#+@@@@@@@@*:**#%%%@###%##*##%%#*###@@@@%=-.---:-::#%#%@##%@%%###=.  :=:*@@*#+.=:  +*=%@*==*%@#.:- =- ....  ..", ":@@@@@@@@@#:#%%%######**##**##**###***%@@*=:**:    -####+=-=%%%*=. +%@%#@*%@%@%#*##*+**.:--==: .=+@%#*=-*#-:%%", ".@@@@@@@@@=*@%%#######***************##%%*:#@#+:   :.-=:--===*+   .@@@=#%:-+@@@@@@%-#+.#@@@@@#++#@%-:=+--=+###", ".@@@@@@@@#+@%%%##%#****+**++************= ::#%=%@::=:-==*+---: =#. %@@%#*=#%#%@@@@@:::#%*@%##%@@%#: ...", ".@@@@@@@@@#+#@@%%%#%%####%%#*******###*#****%%**=.@@@=+#*#+=-.=#*+:-@@@@-+==%@@@@@@- -++-:-+++-+*-:=-:=**-", ".@@@@@@%@%++#%%%#%#=+:-*###=.--=%#*-=+++:=.-:+*..#@@@@@@@@%%*##%@+. -*###%#%@#%%#+-  :.-===..----.      .", ":**+@@+*@-+@@####%-             +#: .++*+   *@*.=@@+@@%+#=.#@%@%.   :.==:@@@%=: :++*+*%%@@@#   .---.", ":%#*@***--.+*@@%-#-                 :***:   :@*+%*#*@+:   :-=+:.=  :* +@=-:==#****--++#%%%#@%++#%@##=", " #=*@@=--=   =*-                    :*##-   :+= :+=*=..  .:.      =**%@%%- #++=*%#+--+.: :+*#%@%+-+-*====-", " . #@=.@#  .:            .          -#*%-   :++          ::. .:  =@#%#::-+=@@@::+@#: --=-=----::.  --=#**+-", "                                    +###=  :=*+       .:.   .:-#:*@=%.:-+=#@%.-.=@@+*+-..+*. --....   .=+-", "                                   =*###@=*@*+*       +*.  :*+++%@*@+ :+ +%@: + :+*+=*@#: --==--=-", "                                  -*++#*++=*+++#=         :@*=+##*+: .:=: -@@::=--. =:-@. =--*=  +#=", "                                   .*+**#*=*##=##++: ... -*+    :-   -++.. .#@.--++: *-@:.-=++***:", "                                   :+=-:##**#%=*##++***#*#*         -+:   .::@ --=-:  =-*#**+#*++%#.", "                               -**##+=+=#####%+- *=-**=++==+        *:     +*:.:- :    :   .  -##--.", "         -=:-            ....:=##**#+=++%%%*#%+%%* =%@#%%#+#+      *:      % -..-  .            .", "         =*+#          :=-#**#****-===*+##***#+@@+ =%@#%%@#**             .= .  ..", "    .... -+++          *:.*+. .#%%#*=+*+=**-##-=##**#%***##=**.           .#.", "   =####*+=-=*###-    ++*#*  ::*#%%#=:::-#+=@%=-+=%###*-+##*++.           :@         =", " --##*=+**=-==+*=*+: :**##*=**+=##**==-=-*+=%@**#**+#####+=***-           ::", "   +**+*#**+=-=++*%#*+****+*++++***-=#*#+**+%%==-=++#++++=-=+*=", "   **+**###*-:-*##*=-:+###**++**++==****+##+%%=+-:@@*##%*==--+*-", "  -#+++*#*#+:.-*###-::*#%#*#*+##**-=*###*=*#%%-++=%%@#%%#++++++=:", " .*#*++*##%*: -*##*=.:*#%%**#+%%**-=+###*-=+%#:++=*#%#%%#+*++##*-", ":%##*++*#*#+: -*##*=..*#%%**%#%*#*==-*#*=++-@*:++-+#%=#%-=++++%#-", " -+**++*###+:.=*##*=.:****++#++*#+=+-=====+-*=:-=-+**=*#--=+-+**=", " .=+=--=----:---===-::-::.::::--:.:--:..:::-::::---:::::::::--=--.", " ...:... ......::::::::::-::-:::.::-::::::::-:..::::::.......... ::", "  :.. .......................:........... .. .  ....... .......:...", "   .. . ..........   ....   .....   .                    .  .    .", "     .  ::::::.::==:.::...     .....                  .. ..  ..", "  .    .-::::.::::---....::...  .:-  . .      ..  .. ...... ....", "    .  .:.--::::..---:..:::-.:   .  .. . .. ..... .   ...:....::", "    .     -::-.-..:--:..::...::  ..  :.. .  :..  .      .....::.", "      .     :-:::.:--:...::..:.  .  .-::... :. . .  .. ..::..::.", "            .-::-::::-......:: . .  .:.::   ..  .   .. .:. .:.:", "           . :---:.---..:..:.:.  .  ...:-.   ..... .....--::::.", "           :::---..--::.:.:..-:  .  ...:-:..  . :.  .:.:--::.", "         ... :---::::-:::....:.  .. ...::.. :   :-.....:=-", "              ---:--::::=-...:.  .. ...::::... ..::...::=.                                                .:", "             . :.:=-:::-==: :-.  .  .: ::.: .:..::: .::-=", "             .. .:-=-:-=+*- .:   :  .: .:....:..:-....--:                   .     --           :           .", "              .  :.-=:=:=*::...  :  .:  : .. :.....: :-:          #*       +@    :@+   +@     *@-   -%=", "               . .-:==+-=*==:::. .  ..  ...: .... :  ::          .@@#     .@@:   #@#   #@.    %@:   @@-", "                . :.-=+=++=-..:.      .. ..-:::: ..  .:          :@@@:    %@@@. :@@@:  *@.   -@@:  #@@.", "                .  .-====-=-....   .   ....::::....  :.          :@@@%   =@@@@* *@@@*  #@.   %@@: =@@@:", "                .  .==-=::--....     . :::: .:.  ...:.           :@**@: .@@@@@@-@@@@@  *@.  :@@@. @%%@:", "                .. .:=-==-::..         .... ::    .:             :@+.@# *@-%%*@@@@@@@= *@:  *@@@:*@:*@:", "                .:  .:::=-:-:.           .:.      :              :@* #@+@# %@:@@%*@#@% *@:  @##@#@%-*@:", "                 :  ::.:-::=. .     .:. .:. . .:.                +@+ :@@@. @@ #@=-@=*@.+@: +@-+@@@* *@:", "                   ..: :-:::...     ::-:.....:.                  +@=  #@+  %@ *@+-@-:@++@: @@ *@@%  *@:", "                   ::.:.:..:.:      .::::...:-                   :%   .@*  := @@%*@= @%#@::@* #@@.  :#", "                    ..-:.:.:.:   .  .::::::.--:                        #@.   +@%@@@+ +@@@:*@..@@-", "               .-+= .:-:.::...  ...  .::.-:.---                        .@#   @@.@@@= .@@@+@#.%@@.", "             .+*-.   ::::::::    .:  ..:.:::.  .=-.                     #@: -@* *@@=  #@@@@-*@@@:", "            :+#      .::::::     .:. :::.::-.      ::                   .@# %@. .@@-  :@@@% ###@.", "          .++.:     . ..:::      .:. ::::::-*=*+..   .:                  #@+@#   %@*..:@@@+ -=*@:", "          **...    .--...::     ...:::.::: .=+=::++-.  -           %@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%*#.", "         **.   .  .+*+:.. :  .  ..::.:-:   ::...  =:-::= .-        :. ..:.#@%... +@%.. +@%.   #@: .", "        =*. :-===-**+-.  .-.   ...:.:.:=.  ....   +=:=*-  .               =@#    -@@-  =@@.   #@", "       :#: +. . .:. ==  .-*:   ..::-   ==:   :  ::-*+-...                 %@@:   =@@#  -@@*=# #@.", "      :%%--. .     .=+-::=+   ::..:*: .+.::..-=--=:-.  ..         .      -@@@#   =@@@. -@@@:@%@@.", "    .=%@@*+-   :+::+*=+::*:  .=.  .*. -:--+:=+:-:-.:+++=:         *      @@-#@:  -@%@+ =@@@--@@@     :", "   -#*%@@#===:-+=+#**+*:=-----.   :+.:.:===*=  ::::--=-          #%     %@@..@*  =@+%@ -@#@% %@@    -=", "..+#:-===*%+=====+-. :*-+:*+:  ...:-+:-:==+=.  -++==..          .@%    %@@=  *@. -@-=@::@+*@.:@@=   *@*", " :#.    .*#=:.-=-.    =+++++::-=:==-=-=:=*=:::.- :*:            :@#   %@@@   :@# -@- @#:@=.@* #@@:  *@*", ".=.     :+%*=. == -=.+**==+-.--..==----+=+=   -:  +=            :@*  %@#@+    %@.-@= #@*@+ @@ *@@@  +@=", "+    .  +*#*%*. -=-==*#*+++=-=- .+-=- -+=.-. -:-: -+-           :@* %@:%@.    :@+-@= :@@@* +@=*@+@# *@.", "        *- .+-:: =-+-+#***++==-:=*-=  :**- ==+.-= -==           :@@@@--@*      %@*@=  %@@* .@%%@ -@+#@.", "        =-  .. :  +: =**#=++==++**=.   -:=+::+.:--:             :@@@-.@@:      :@@@-  +@@*  #@@@. *@@@.", "       :*.  ::   --  +*++  :+=****: .   : =*+***+*=             -@@- @@%        #@@=  :@@*  :@@@.  %@@.", "      :*+    .--=--*=-+**.  *:+**+=     :  +@+  =+=-            -@* +@@=        -@@=   %@*   %@@.   %@:", "       -.    : .#:+%.-..*+.-+ :**-+=   .*:  =%  -+:             -@+ -@@          %@=   %@%   +@@.   #@.", "      .*-      *#:=*+= =-++=*=:=+:-=  ::#+.  *+  :+             -@:  @+          :@-   +%%    %@    *@", "      -@#     .%:  +#::. =*.=*=++=.+   .#=   .#-  -=             #   :            =.     -          .:", ".:-:.-@@=   :=**: :+=   :=.-+#-.+*=:=.  ==    :#:  .=:", "     :+#*-.--.::.=+*:   :. ::*: -+-  .:  +.    +=    ==", "     . =#+:     .*+--   - ..:*+====.   -.-=:   -=     :--", "      .=:.       =*+    =.+*+.-==+==- .==      +:       .-", "                 +*:   -+*+--:=+:=+ :-+:=-   =#=", "                -#+++***#=. - :++-+=---:-+.  ::", "               :###***- *+ +-  -*+*-.    :.", "            -##*++++=*. :*:+    -:--:     -=--", "           -#+.   =:::   *#:      .  :    :+-+", "        .+++-  ..::      .*.:      : -      :*:", "       --.::    .+       -=. :-.    .*=      -+                                                          ..", "      -=        ::   .  -: :-  -   :+-.  .   .*:", "     =*         -    ..:.   -# :--=+-         +*", "      -+.       -    --.     =**%#            :==", "       :-       =  --       =*--=.             .+-", "        -        +=          ++*:               -=:                                                          .", "         :       -+.     .-:-. -+=               :-", "                  -=.   ...      ==.       .                                                            .", "                ..- -=:          .=                                                                       . --"];
-const COLS = 110, bg = $('bg'), g = bg.getContext('2d');
+const COLS = 110;
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-let bass = 0, mid = 0, W, H, tileW, lineH;
-function size() {
-  const dpr = window.devicePixelRatio || 1;
-  W = window.innerWidth; H = window.innerHeight;
-  bg.width = W * dpr; bg.height = H * dpr;
-  bg.style.width = W + 'px'; bg.style.height = H + 'px';
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  tileW = Math.min(W, 720);
-  g.font = 'bold 10px "Courier New", monospace';
-  const fontSize = 10 * tileW / g.measureText('@'.repeat(COLS)).width;
-  g.font = 'bold ' + fontSize + 'px "Courier New", monospace';
-  lineH = fontSize;
-}
+const GLYPHS = '01ｱｳｴｵｶｷｹｺｻｼｽｾﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ=*+:';
 const loud = (from, to) => { let t = 0; for (let k = from; k < to; k++) t += data[k]; return t / (to - from) / 255; };
-function visual(time) {
-  const live = !audio.paused && data && !calm.matches;
-  if (live) analyser.getByteFrequencyData(data);
-  bass = live ? Math.max(Math.pow(loud(1, 8), 3), bass * .85) : 0;
-  mid  = live ? Math.max(Math.pow(loud(8, 60), 2), mid * .85) : 0;
-  g.clearRect(0, 0, W, H);
-  const light = Math.round(115 + bass * 60); // raise 115 for a brighter background
-  g.fillStyle = 'rgb(' + light + ',' + light + ',' + light + ')';
-  const scroll = window.scrollY, first = Math.floor(scroll / lineH);
-  const left = (W - tileW) / 2;
-  for (let r = first; r * lineH < scroll + H; r++) {
-    const line = ART[((r % ART.length) + ART.length) % ART.length];
-    let shift = Math.sin(r * .2 + time / 140) * mid * 18;
-    if (Math.random() < bass * .1) shift += (Math.random() - .5) * 60;
-    for (let x = left + shift - Math.ceil((left + 60) / tileW) * tileW; x < W; x += tileW)
-      g.fillText(line, x, (r + 1) * lineH - scroll);
-  }
+let bass = 0, last = 0, raining = false;
+
+// one copy of the cover; "dim" is how faint it is
+function makeArt(id, dim) {
+  return { canvas: $(id), dim, base: document.createElement('canvas'),
+    drops: Array.from({ length: COLS }, () => ({ y: -Math.random() * ART.length, speed: .5 + Math.random() })) };
 }
-window.addEventListener('resize', size);
-size();
+const arts = [makeArt('behind', .85)]; // .85 is the art's brightness, 0 to 1
+
+function fit(a, maxW, maxH) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const g = a.base.getContext('2d');
+  g.font = 'bold 10px "Courier New", monospace';
+  const ratio = g.measureText('@'.repeat(COLS)).width / (10 * ART.length); // width / height
+  const w = Math.min(maxW, maxH * ratio), h = w / ratio;
+  if (!(w > 0)) return;
+  for (const c of [a.base, a.canvas]) { c.width = w * dpr; c.height = h * dpr; }
+  a.canvas.style.width = w + 'px'; a.canvas.style.height = h + 'px';
+  a.w = w; a.h = h; a.dpr = dpr; a.line = h / ART.length; a.cell = w / COLS;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.font = a.font = 'bold ' + a.line + 'px "Courier New", monospace';
+  g.textBaseline = 'top';
+  g.fillStyle = '#e6e6e6';
+  ART.forEach((line, r) => g.fillText(line, 0, r * a.line));
+}
+function size() {
+  const main = document.querySelector('main');
+  fit(arts[0], document.documentElement.clientWidth - 8, main.offsetHeight);
+  arts.forEach(paint);
+}
+
+// the art itself, plus falling code while music plays
+function paint(a) {
+  if (!a.w) return;
+  const g = a.canvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, a.canvas.width, a.canvas.height);
+  g.globalAlpha = raining ? a.dim * .55 : a.dim;
+  g.drawImage(a.base, 0, 0);
+  if (!raining) return;
+  g.setTransform(a.dpr, 0, 0, a.dpr, 0, 0);
+  g.font = a.font; g.textBaseline = 'top'; g.fillStyle = '#fff';
+  a.drops.forEach((d, x) => {
+    for (let t = 0; t < 16; t++) {
+      const r = Math.floor(d.y) - t;
+      if (r < 0 || r >= ART.length) continue;
+      const own = ART[r][x];
+      const solid = own && own !== ' ';
+      const ch = t === 0 || !solid ? GLYPHS[Math.random() * GLYPHS.length | 0] : own;
+      g.globalAlpha = (1 - t / 16) * (solid ? 1 : .4) * Math.min(1, a.dim * 1.6);
+      g.fillText(ch, x * a.cell, r * a.line);
+    }
+    d.y += d.speed * (.6 + bass * 3);
+    if (d.y - 16 > ART.length) d.y = -Math.random() * 40;
+  });
+}
+function visual(time) {
+  if (time - last < 40) return; // about 24 frames a second
+  last = time;
+  const live = !audio.paused && !calm.matches;
+  if (live && data) analyser.getByteFrequencyData(data);
+  bass = live && data ? Math.max(Math.pow(loud(1, 8), 3), bass * .85) : 0;
+  if (!live && !raining) return; // nothing to redraw
+  raining = live;
+  arts.forEach(a => {
+    const box = a.canvas.getBoundingClientRect();
+    if (!raining || (box.bottom > 0 && box.top < window.innerHeight)) paint(a);
+  });
+}
+new ResizeObserver(size).observe(document.querySelector('main'));
 
 // progress bar
 function draw(time = 0) {
