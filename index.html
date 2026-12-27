@@ -21,18 +21,23 @@ body::after { inset:0; z-index:1; background:repeating-linear-gradient(transpare
 @media (prefers-reduced-motion:reduce) { body::before { animation:none; } }
 
 main { position:relative; max-width:720px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); gap:26px; text-shadow:0 0 3px #000, 0 0 6px #000; }
-canvas { position:absolute; top:0; left:50%; translate:-50%; z-index:-2; }
+canvas { position:absolute; top:0; left:0; z-index:-2; pointer-events:none; }
 h1 { font:400 clamp(3rem,17vw,5.1rem)/1 'UnifrakturMaguntia', cursive; text-align:center; color:#fff; }
 .win { border:3px double #666; padding:18px 12px 12px; position:relative; background:#0008; }
 h2 { position:absolute; top:-.7em; left:12px; padding:0 8px; background:#000; color:#fff; font:400 1.1rem 'VT323', monospace; }
 
 button, .win a { font:inherit; color:inherit; background:none; border:0; min-height:44px; padding:0 8px; cursor:pointer; }
-button:focus-visible, .win a:focus-visible, .win a:hover, [aria-current="true"] { background:#d8d8d8; color:#000; text-shadow:none; }
+button:focus-visible, .win a:focus-visible, .win a:hover { background:#d8d8d8; color:#000; text-shadow:none; }
 ol { list-style:none; }
 ol button { display:flex; justify-content:space-between; align-items:center; gap:1ch; width:100%; text-align:left; }
+/* current track: red bars behind the title */
+ol button { position:relative; z-index:0; }
+ol [aria-current="true"] { background:#d8d8d8; color:#000; text-shadow:none; }
+#rowbars { position:static; flex:1; min-width:36px; width:0; height:1.2em; }
 .win a { display:flex; align-items:center; font-size:1.4rem; text-decoration:none; }
 /* titles too long for one line slide back and forth */
-.name { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
+.name { flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; }
+ol button > span:last-child { margin-left:auto; }
 .name span { display:inline-block; }
 .name .slide { animation:slide 6s linear infinite alternate; }
 @keyframes slide { 0%, 20% { translate:0; } 80%, 100% { translate:var(--x); } }
@@ -43,8 +48,8 @@ p.name { color:#fff; }
 </style>
 </head>
 <body>
+<canvas aria-hidden="true"></canvas>
 <main>
-  <canvas aria-hidden="true"></canvas>
   <h1>SARKIC</h1>
 
   <section class="win">
@@ -74,7 +79,7 @@ p.name { color:#fff; }
 // ---------- player ----------
 const titles = ['Effigy', 'Tired Eyes', 'Blight of Humanity', 'Djinn', 'Mixed Metaphors', 'Person or Parasite'];  // these match the MP3 file names
 const lengths = ['4:20', '2:48', '3:16', '4:19', '3:35', '4:45'];
-const label = i => titles[i] + (i === 5 ? ' (On The Fritz cover)' : '');
+const label = i => titles[i];
 const $ = id => document.getElementById(id);
 const audio = $('audio');
 let track, folder = 'audio/', ctx, analyser, data;
@@ -85,6 +90,7 @@ function load(i) {
   $('now').textContent = '> ' + label(track);
   fit();
   [...$('list').children].forEach((li, n) => li.firstChild.setAttribute('aria-current', n === track));
+  $('list').children[track].firstChild.lastChild.before(rowBars);
 }
 
 // slide any title that does not fit on its line
@@ -109,6 +115,9 @@ function play() {
   });
   audio.play().catch(() => {});
 }
+
+const rowBars = document.createElement('canvas');
+rowBars.id = 'rowbars';
 
 titles.forEach((title, i) => {
   const li = document.createElement('li'), button = document.createElement('button');
@@ -161,38 +170,63 @@ const COLS = 110;
 const GLYPHS = '01ｱｳｴｵｶｷｹｺｻｼｽｾﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ=*+:';
 const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
 const still = document.createElement('canvas'), s = still.getContext('2d');
-const drops = Array.from({ length: COLS }, () => ({ y: Math.random() * ART.length, speed: .5 + Math.random() }));
+const drops = Array.from({ length: COLS }, () => ({ y: Math.random() * ART.length * 1.5, speed: .5 + Math.random() }));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let width, line, font, last = 0;
+let width, line, font, left, rows, last = 0;
 
-// draw the art once, sized to the content, and reuse it every frame
+// draw the art once, sized to the content; the canvas itself covers the whole page
 function size() {
-  const main = document.querySelector('main');
+  const main = document.querySelector('main'), pageWidth = document.documentElement.clientWidth;
   s.font = '10px "Courier New", monospace';
   const ratio = s.measureText('@'.repeat(COLS)).width / (10 * ART.length);
-  width = Math.min(innerWidth - 8, main.offsetHeight * ratio);
+  width = Math.min(pageWidth - 8, main.offsetHeight * ratio);
   line = width / ratio / ART.length;
   font = 'bold ' + line + 'px "Courier New", monospace';
-  still.width = canvas.width = width;
-  still.height = canvas.height = width / ratio;
+  canvas.width = pageWidth;
+  canvas.height = document.body.offsetHeight;
+  left = (pageWidth - width) / 2;
+  rows = Math.ceil(canvas.height / line);
+  still.width = width;
+  still.height = width / ratio;
   s.font = font;
   s.fillStyle = '#e6e6e6';
   ART.forEach((text, r) => s.fillText(text, 0, (r + 1) * line));
 }
-new ResizeObserver(size).observe(document.querySelector('main'));
+new ResizeObserver(size).observe(document.body);
+
+// thin red bars in the current track row, low notes on the left
+function bars() {
+  const dpr = devicePixelRatio || 1;
+  const w = Math.round(rowBars.clientWidth * dpr), h = Math.round(rowBars.clientHeight * dpr);
+  if (rowBars.width !== w || rowBars.height !== h) { rowBars.width = w; rowBars.height = h; }
+  const b = rowBars.getContext('2d');
+  b.clearRect(0, 0, w, h);
+  b.fillStyle = '#c11';
+  const step = Math.max(2, Math.round(dpr * 2)), count = Math.floor(w / step);
+  for (let i = 0; i < count; i++) {
+    let v = 0;
+    if (!audio.paused && analyser) {
+      // blend neighbouring frequencies so the low bars don't move as blocks
+      const f = 400 ** (i / count), k = Math.floor(f);
+      v = ((data[k] + (data[k + 1] - data[k]) * (f - k)) / 255) ** 2;
+    }
+    b.fillRect(i * step, h - Math.max(1, v * h), Math.ceil(step / 2), Math.max(1, v * h));
+  }
+}
 
 function rain(time) {
   requestAnimationFrame(rain);
   if (time - last < 40) return;
   last = time;
+  const playing = !audio.paused;
+  if (playing && analyser) analyser.getByteFrequencyData(data);
+  bars();
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.globalAlpha = .85; // art brightness
-  g.drawImage(still, 0, 0);
+  g.drawImage(still, left, 16);
   if (calm.matches) return;
-  const playing = !audio.paused;
   let bass = 0;
   if (playing && analyser) {
-    analyser.getByteFrequencyData(data);
     bass = (data.slice(1, 8).reduce((a, b) => a + b) / 7 / 255) ** 3;
   }
   g.font = font;
@@ -200,13 +234,13 @@ function rain(time) {
   drops.forEach((drop, x) => {
     for (let t = 0; t < 16; t++) {
       const r = Math.floor(drop.y) - t;
-      if (!ART[r]) continue;
-      const own = ART[r][x]?.trim();
+      if (r < 0 || r >= rows) continue;
+      const own = ART[r]?.[x]?.trim();
       g.globalAlpha = (1 - t / 16) * (own ? 1 : .5);
-      g.fillText(t && own || GLYPHS[Math.random() * GLYPHS.length | 0], x * width / COLS, (r + 1) * line);
+      g.fillText(t && own || GLYPHS[Math.random() * GLYPHS.length | 0], left + x * width / COLS, 16 + (r + 1) * line);
     }
     drop.y += drop.speed * (.6 + bass * 3);
-    if (drop.y > ART.length + 16) drop.y = -Math.random() * 40;
+    if (drop.y > rows + 16) drop.y = -Math.random() * 40;
   });
 }
 requestAnimationFrame(rain);
